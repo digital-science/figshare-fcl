@@ -129,10 +129,18 @@ Button.displayName = "Button";
 
 export function ButtonLabel({ children, wrap = false, hidden = false, decoration, ...props }: ButtonLabelProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  // The aria-label this component put on the parent, so a later change of text can replace it
+  // without touching a label the consumer set explicitly.
+  const autoLabel = React.useRef<string | null>(null);
 
   React.useEffect(() => {
-    if (typeof children === "string" && nodeIsButtonWithoutLabel(ref.current?.parentElement)) {
-      ref.current?.parentElement?.setAttribute("aria-label", children);
+    const parent = ref.current?.parentElement;
+    if (typeof children !== "string" || !parent) return;
+
+    const ownsLabel = autoLabel.current !== null && parent.getAttribute("aria-label") === autoLabel.current;
+    if (nodeIsButtonWithoutLabel(parent) || ownsLabel) {
+      parent.setAttribute("aria-label", children);
+      autoLabel.current = children;
     }
   }, [children]);
 
