@@ -344,6 +344,21 @@ describe("ButtonLabel", () => {
     teardown();
   });
 
+  it("updates the aria-label it set when the label text changes", () => {
+    const { container, rerender } = render(<button><ButtonLabel>Read full description</ButtonLabel></button>);
+    const btn = container.querySelector("button");
+    expect(btn).toHaveAttribute("aria-label", "Read full description");
+
+    rerender(<button><ButtonLabel>Hide full description</ButtonLabel></button>);
+    expect(btn).toHaveAttribute("aria-label", "Hide full description");
+  });
+
+  it("keeps an explicit aria-label when the label text changes", () => {
+    const { container, rerender } = render(<button aria-label="existing"><ButtonLabel>One</ButtonLabel></button>);
+    rerender(<button aria-label="existing"><ButtonLabel>Two</ButtonLabel></button>);
+    expect(container.querySelector("button")).toHaveAttribute("aria-label", "existing");
+  });
+
   it("does not set aria-label when the parent is not a button or anchor", () => {
     const scope = setup();
     scope.run = () => {
