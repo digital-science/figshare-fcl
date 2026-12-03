@@ -24,7 +24,7 @@ The `Button` is a unified interactive control that renders as a `<button>` or `<
 
 | Component | Purpose |
 |-----------|---------|
-| `Button.Label` | Wraps text content. Props: `wrap` (`boolean` \| `"ellipsis"` \| `"wrap"` \| `"nowrap"` \| `"wrap-all"`), `decoration` (`"underline"` \| `"none"`), `hidden` (visually hidden but accessible). Auto-sets `aria-label` on the parent button if it has none. |
+| `Button.Label` | Wraps text content. Props: `wrap` (`boolean` \| `"ellipsis"` \| `"wrap"` \| `"nowrap"` \| `"wrap-all"`), `decoration` (`"underline"` \| `"none"`), `hidden` (visually hidden but accessible). Auto-sets `aria-label` on the parent button if it has none, and keeps it in sync when the string child changes (an `aria-label` you set yourself is never overwritten). |
 | `Button.Icon` | Wraps an icon element. Props: `asChild` (clone props onto child directly), `blend` (match button text color instead of fill color), `size` (`"small"` \| `"medium"` \| `"large"`). Default size is 16px. |
 | `Button.InteractiveIcon` | An icon that is independently clickable inside a button, with its own tooltip, keyboard support, and focus ring. Props: `tooltip`, `onClick`, `onKeyDown`, `ownColor`. When used directly inside a Button (not wrapped in `IconGroup`), the button should use `inline="slim"` to remove vertical padding, since the interactive icon (38px hit area) occupies the full button height. |
 | `Button.IconGroup` | Groups multiple icons. Props: `interactive` (wraps each child in a sized slot). |
