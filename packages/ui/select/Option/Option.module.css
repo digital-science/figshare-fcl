@@ -4,6 +4,8 @@
 
 .option {
   min-height: calc(8 * var(--gridSize));
+
+  overflow-wrap: anywhere;
 }
 
 .option[data-kind="tertiary"][data-em="low"] {

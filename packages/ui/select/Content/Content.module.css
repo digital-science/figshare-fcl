@@ -10,6 +10,7 @@
   flex-shrink: 1;
 
   min-width: calc(50 * var(--gridSize));
+  max-width: min(calc(92 * var(--gridSize)), calc(100vw - 2 * var(--gridSize)));
   max-height: calc(62 * var(--gridSize));
 
   color: var(--color-typography-primary);
