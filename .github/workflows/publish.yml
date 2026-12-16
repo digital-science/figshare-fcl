@@ -11,9 +11,16 @@ name: Publish - fcl
 # GHA CI). This wasn't deployed to k8s at all on the old .network K3s
 # setup, even though it should have been - now properly deployed on
 # figshare.dev, managed like every other app.
+#
+# The weekly schedule rebuilds on the current figshare/ubuntu24.04:3.12-node22 base (--pull below), so the
+# weekly base patches reach dev without a code change (FIG-48095). The base build runs Monday 04:00 UTC and
+# overwrites that tag only if it passes the patch gate; this runs well after it. A failed base build leaves
+# the tag unchanged, so this run then rebuilds on the same base, which is harmless.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '25 8 * * 1' # weekly, Monday (staggered from the other services)
   workflow_dispatch: {}
 
 permissions:
@@ -108,3 +115,24 @@ jobs:
           git commit -m "Update service ${{ needs.build-test-push.outputs.image_tag }}"
           git pull --rebase origin "${INFRA_BRANCH}"
           git push origin "${INFRA_BRANCH}"
+
+  # The Monday schedule runs unattended, so a failure (tests, build or deploy) would go unnoticed (FIG-48095).
+  # Only scheduled runs are announced: people watch their own pushes and manual runs.
+  alert-scheduled-failure:
+    needs: [build-test-push, deploy-development]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Post to Slack (#figshare-dev-alerts)
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MESSAGE: "Weekly fcl rebuild failed (Publish - fcl, scheduled). Jobs: build-test-push=${{ needs.build-test-push.result }}, deploy-development=${{ needs.deploy-development.result }}."
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not announced on Slack"
+            exit 0
+          fi
+          # A Slack Workflow Builder webhook takes the variables defined in that workflow (message, run_url), not Slack's `text` field.
+          jq -n --arg message ":rotating_light: $MESSAGE" --arg run_url "$RUN_URL" '{message: $message, run_url: $run_url}' | curl -fsS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
