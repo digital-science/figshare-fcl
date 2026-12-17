@@ -88,7 +88,7 @@ After the build is finished, the documentation will be available at [http://loca
 You can also build a static version of the documentation and serve it later by running: `npm run storybook:build`
 
 
-[node]: https://img.shields.io/badge/node-12.x.x-darkorange?logo=node.js "node"
+[node]: https://img.shields.io/badge/node-22.x.x-darkorange?logo=node.js "node"
 [node-url]: https://nodejs.org/en/
 
 [react]: https://img.shields.io/badge/react-16.x.x-darkorange?logo=react "react"
